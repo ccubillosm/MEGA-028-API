@@ -1,0 +1,151 @@
+{
+  "overall_status": "PASSED",
+  "quality_score": 95,
+  "summary": "Auditoría QA y revisión estática completadas con éxito para MEGA-028-WEB-001. Se verificó compilación TypeScript estricta, build de producción Vite, 7/7 pruebas automatizadas en Vitest + Testing Library, integridad SHA-256 de contratos OpenAPI upstream, 36/36 selectores data-testid obligatorios, cumplimiento de reglas BR-01 a BR-05 y tokens de diseño Light/Dark Mode WCAG 2.1 AA. Sin hallazgos BLOCKER, CRITICAL ni MAJOR.",
+  "test_plan_summary": "1) Verificación de contratos upstream OpenAPI mediante SHA-256 y comparación 1:1 de interfaces en frontend/src/types/contracts.ts. 2) Ejecución real de typecheck (tsc --noEmit), suite automatizada Vitest (portal.test.tsx: 7 pruebas cubriendo escenarios Gherkin, BR-01 a BR-05, Tab/ARIA, error 401, error 500 en descarga PDF, modal de detalle, tema oscuro y logout) y build de producción (vite build). 3) Auditoría línea por línea estilo CodeRabbit de seguridad, fronteras de alcance (sin panel de soporte), manejo de errores y accesibilidad.",
+  "test_execution": {
+    "framework": "vitest",
+    "command": "cd frontend && npm run typecheck && npm test && npm run build",
+    "exit_code": 0,
+    "total_tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "test_files_created": [],
+    "raw_output": "tsc --noEmit: OK (0 errors)\nvitest run (v2.1.9): Test Files 1 passed (1) | Tests 7 passed (7) | Duration 5.36s\n  ✓ redirige a /login y muestra protected-redirect-notice al entrar a /invoices sin sesión (BR-02)\n  ✓ permite navegación por teclado con Tab y expone etiquetas ARIA en LoginPage\n  ✓ muestra login-error-alert cuando el login responde 401\n  ✓ inicia sesión exitosamente, inyecta Bearer token (BR-01), navega a /invoices y renderiza listado\n  ✓ valida start_date > end_date sin llamar API y aplica filtros simultáneos (BR-03) 376ms\n  ✓ muestra spinner individual en descarga PDF y revierte el botón con toast-error ante HTTP 500 (BR-04)\n  ✓ abre modal de detalle, permite descarga PDF exitosa (toast-success), toggle de tema y logout\nvite build (v6.4.6): dist/index.html 0.48 kB, dist/assets/index-CuUwBhMf.css 14.52 kB, dist/assets/index-ZdLeSxih.js 192.33 kB | built in 2.40s\nNota entorno: pytest/playwright no están disponibles en python3 del host (ModuleNotFoundError / OCI runtime exec failed); la suite real frontend se ejecutó con Vitest + Testing Library."
+  },
+  "dod_audit": {
+    "po": {
+      "status": "PASSED",
+      "score": 100,
+      "items": [
+        {
+          "id": "PO-1",
+          "requirement": "Inicio de sesión exitoso con almacenamiento de token Bearer, redirección a /invoices y listado de facturas (Happy Path / BR-01)",
+          "status": "PASS",
+          "code_evidence": "frontend/src/context/AuthContext.tsx:167-180, frontend/src/services/api.ts:170-175, frontend/src/pages/LoginPage.tsx:45-48. Verificado por test Vitest (Authorization: Bearer)."
+        },
+        {
+          "id": "PO-2",
+          "requirement": "Protección de ruta /invoices sin autenticación con redirección a /login y aviso (Edge Case / BR-02)",
+          "status": "PASS",
+          "code_evidence": "frontend/src/components/ProtectedRoute.tsx:22-30 redirige con <Navigate to=\"/login\" replace state={{ redirectedFrom: location.pathname }} />. Verificado por test Vitest."
+        },
+        {
+          "id": "PO-3",
+          "requirement": "Filtrado simultáneo por fechas (start_date, end_date) y estado con validación start_date <= end_date (BR-03)",
+          "status": "PASS",
+          "code_evidence": "frontend/src/pages/InvoicesPage.tsx:114-127 valida draftFilters.start_date > draftFilters.end_date mostrando filter-date-error sin llamar API."
+        },
+        {
+          "id": "PO-4",
+          "requirement": "Manejo de error HTTP 500 en descarga de comprobante PDF revirtiendo estado de carga y mostrando toast de error (Edge Case / BR-04)",
+          "status": "PASS",
+          "code_evidence": "frontend/src/pages/InvoicesPage.tsx:136-161 usa Set<string> downloadingIds, spinner individual y bloque finally para restaurar el botón junto con pushToast('error', ...)."
+        },
+        {
+          "id": "PO-5",
+          "requirement": "Accesibilidad y navegación por teclado con Tab y etiquetas ARIA en LoginPage",
+          "status": "PASS",
+          "code_evidence": "frontend/src/pages/LoginPage.tsx:107-160 vincula htmlFor, aria-required='true', aria-invalid, aria-describedby y orden lógico Tab. Verificado por test Vitest."
+        },
+        {
+          "id": "PO-6",
+          "requirement": "Exclusión estricta de UI/endpoints del panel de soporte y preservación de contratos backend (BR-05)",
+          "status": "PASS",
+          "code_evidence": "grep en frontend/src/ confirma cero vistas, rutas o llamadas API de soporte; solo existe el tipo enum 'soporte' en UserRole de auth_openapi.json."
+        }
+      ]
+    },
+    "uxui": {
+      "status": "PASSED",
+      "score": 96,
+      "items": [
+        {
+          "id": "UX-1",
+          "requirement": "Cumplimiento 100% de la tabla obligatoria de 36 selectores data-testid",
+          "status": "PASS",
+          "code_evidence": "Verificados en LoginPage.tsx, PortalHeader.tsx, InvoicesPage.tsx, InvoiceDetailModal.tsx y ToastContainer.tsx (36/36 presentes)."
+        },
+        {
+          "id": "UX-2",
+          "requirement": "Tokens de diseño Light/Dark Mode WCAG 2.1 AA, tipografía tabular-nums y foco visible",
+          "status": "PASS",
+          "code_evidence": "frontend/src/index.css:5-53 define todos los tokens CSS exactamente iguales a 2A_UXUI_SPEC.md y outline :focus-visible global; tailwind.config.js usa darkMode: 'class'."
+        },
+        {
+          "id": "UX-3",
+          "requirement": "Estados visuales Idle, Loading, Error, Empty y Success + modal accesible con Escape",
+          "status": "PASS",
+          "code_evidence": "InvoicesPage.tsx renderiza invoices-loading-state, invoices-empty-state, filter-date-error y toasts aria-live='polite'. InvoiceDetailModal.tsx implementa role='dialog', aria-modal='true', foco inicial en botón cerrar y cierre con tecla Escape."
+        }
+      ]
+    },
+    "arch": {
+      "status": "PASSED",
+      "score": 96,
+      "items": [
+        {
+          "id": "AR-1",
+          "requirement": "Conformidad SHA-256 de contratos OpenAPI upstream",
+          "status": "PASS",
+          "code_evidence": "auth_openapi.json = e80ded92ef5dd909f1c8b99ce9f651b656d64b481dd2986b014f0ad443aabe85 (OK); invoices_openapi.json = 092e1fb71b802978cf53af8dad4f54e732c592641010dbf2459ad26e3f404ae0 (OK)."
+        },
+        {
+          "id": "AR-2",
+          "requirement": "Tipos TypeScript estrictos 1:1 con OpenAPI sin relajar esquemas",
+          "status": "PASS",
+          "code_evidence": "frontend/src/types/contracts.ts y tsconfig.json (strict: true, noUnusedLocals: true, noUnusedParameters: true). tsc --noEmit retorna exit code 0."
+        },
+        {
+          "id": "AR-3",
+          "requirement": "Cliente API real sin stubs ni mocks, con refresh single-flight y codificación segura de path params",
+          "status": "PASS",
+          "code_evidence": "frontend/src/services/api.ts implementa refreshInFlight, ApiError, encodeURIComponent(id) y parseo de Content-Disposition (filename* y filename). Sin TODO/FIXME/console.log/mocks en código fuente."
+        }
+      ]
+    }
+  },
+  "coderabbit_review": [
+    {
+      "severity": "MINOR",
+      "file": "frontend/src/services/api.ts",
+      "line_start": 14,
+      "line_end": 14,
+      "category": "BOUNDARY",
+      "finding": "API_BASE_URL usa fallback 'http://127.0.0.1:8000' cuando VITE_API_BASE_URL no está definido, lo que omite el proxy '/api' configurado en frontend/vite.config.ts y puede generar errores CORS en desarrollo si el backend no habilita el origen de Vite.",
+      "suggested_fix": "Usar fallback '' (ruta relativa) con `const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\\/+$/, '');` para alinearse con `servers: [{ url: '/' }]` de auth_openapi.json y aprovechar el proxy de Vite."
+    },
+    {
+      "severity": "MINOR",
+      "file": "frontend/src/services/api.ts",
+      "line_start": 193,
+      "line_end": 216,
+      "category": "INTERACTIVITY",
+      "finding": "En el reintento tras un refresh de token exitoso, si la segunda petición también responde 401 (ej. token revocado o usuario desactivado), executeFetch retorna la respuesta sin invocar authHandlers.onUnauthorized().",
+      "suggested_fix": "Capturar la respuesta del reintento y llamar a `authHandlers.onUnauthorized()` si `retryResponse.status === 401`."
+    },
+    {
+      "severity": "MINOR",
+      "file": "frontend/src/pages/InvoicesPage.tsx",
+      "line_start": 46,
+      "line_end": 56,
+      "category": "INTERACTIVITY",
+      "finding": "triggerBrowserDownload invoca URL.revokeObjectURL(objectUrl) de forma síncrona inmediatamente después de link.click(), lo cual puede cancelar descargas en algunos navegadores como Safari o Firefox.",
+      "suggested_fix": "Diferir la revocación con `window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)` para asegurar que el navegador inicie la descarga."
+    },
+    {
+      "severity": "INFO",
+      "file": "frontend/src/__tests__/portal.test.tsx",
+      "line_start": 100,
+      "line_end": 357,
+      "category": "INTERACTIVITY",
+      "finding": "La suite cubre los 4 escenarios Gherkin y BR-01 a BR-05, pero no incluye pruebas dedicadas para la renovación single-flight ante 401 (refreshInFlight) ni para el cierre del modal InvoiceDetailModal con la tecla Escape.",
+      "suggested_fix": "Añadir tests unitarios opcionales en portal.test.tsx para refresh single-flight y cierre por tecla Escape."
+    }
+  ],
+  "remediation_instructions": [],
+  "_metrics": {
+    "model_used": "Gemini Helium (Medium)",
+    "duration_ms": 45000
+  }
+}

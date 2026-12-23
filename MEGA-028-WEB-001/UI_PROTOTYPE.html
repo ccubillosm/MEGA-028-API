@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Clientes — Autenticación y Facturas (MEGA-028-WEB-001)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>
+    :root {
+      --bg-canvas: #f8fafc; --bg-surface: #ffffff; --border-subtle: #cbd5e1;
+      --text-primary: #0f172a; --text-secondary: #475569;
+    }
+    .dark {
+      --bg-canvas: #0f172a; --bg-surface: #1e293b; --border-subtle: #334155;
+      --text-primary: #f8fafc; --text-secondary: #cbd5e1;
+    }
+    body { background: var(--bg-canvas); color: var(--text-primary); }
+    .surface { background: var(--bg-surface); border-color: var(--border-subtle); }
+    .muted { color: var(--text-secondary); }
+    .focus-ring:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 9999px; animation: spin .7s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-full font-sans antialiased transition-colors">
+  <div class="bg-slate-900 text-slate-100 text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+    <span class="font-medium">Prototipo QA · MEGA-028-WEB-001</span>
+    <div class="flex flex-wrap items-center gap-3">
+      <button id="qa-try-protected" type="button" class="underline hover:text-blue-300 focus-ring rounded px-1">Probar acceso directo a /invoices</button>
+      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+        <input id="qa-sim-500" type="checkbox" class="rounded accent-red-500" />
+        <span>Simular Error 500 en PDF</span>
+      </label>
+      <button data-testid="theme-toggle-btn" id="theme-toggle" type="button" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 focus-ring" aria-label="Alternar modo oscuro">Modo Oscuro</button>
+    </div>
+  </div>
+
+  <div data-testid="toast-container" id="toast-container" aria-live="polite" class="fixed top-14 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <main id="view-login" data-testid="login-page" class="min-h-[calc(100vh-40px)] flex items-center justify-center p-4">
+    <section class="surface border rounded-xl shadow-sm w-full max-w-md p-6 sm:p-8">
+      <div class="mb-6">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">Portal de Facturación</span>
+        <h1 class="text-2xl font-bold mt-1">Iniciar Sesión</h1>
+        <p class="text-sm muted mt-1">Accede para consultar tus facturas y descargar comprobantes PDF.</p>
+      </div>
+
+      <div id="redirect-notice" data-testid="protected-redirect-notice" role="status" class="hidden mb-4 p-3 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/60 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-sm">
+        Debes iniciar sesión para acceder a <strong>/invoices</strong>.
+      </div>
+      <div id="login-error" data-testid="login-error-alert" role="alert" aria-live="assertive" class="hidden mb-4 p-3 rounded-lg border border-red-300 bg-red-50 dark:bg-red-950/60 dark:border-red-800 text-red-800 dark:text-red-200 text-sm"></div>
+
+      <form id="login-form" data-testid="login-form" novalidate class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-sm font-medium mb-1">Correo electrónico</label>
+          <input id="login-email" data-testid="login-email-input" name="email" type="email" autocomplete="username" required aria-required="true" value="cliente_test@example.com" class="surface border rounded-lg w-full px-3 py-2 text-sm focus-ring" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-sm font-medium mb-1">Contraseña</label>
+          <input id="login-password" data-testid="login-password-input" name="password" type="password" autocomplete="current-password" required aria-required="true" value="Password123!" class="surface border rounded-lg w-full px-3 py-2 text-sm focus-ring" />
+        </div>
+        <button id="login-submit" data-testid="login-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-medium text-sm flex items-center justify-center gap-2 focus-ring">
+          <span>Iniciar Sesión</span>
+        </button>
+      </form>
+      <p class="text-xs muted mt-4">Demo válida: <code>cliente_test@example.com</code> / <code>Password123!</code></p>
+    </section>
+  </main>
+
+  <div id="view-portal" class="hidden min-h-[calc(100vh-40px)] flex flex-col">
+    <header data-testid="portal-header" class="surface border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-blue-700 text-white font-bold flex items-center justify-center text-sm">PF</div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">Portal de Facturas</h1>
+          <span class="text-xs muted">Ruta activa: /invoices</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div data-testid="user-profile-badge" id="user-badge" class="text-right text-xs"></div>
+        <button data-testid="logout-btn" id="logout-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700 focus-ring">Cerrar Sesión</button>
+      </div>
+    </header>
+
+    <main data-testid="invoices-page" class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-5 flex-1">
+      <section class="surface border rounded-xl p-4 sm:p-5" aria-label="Filtros de facturas">
+        <form id="filter-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label for="f-start" class="block text-xs font-medium mb-1">Fecha desde</label>
+            <input id="f-start" data-testid="filter-start-date" type="date" class="surface border rounded-lg w-full px-3 py-2 text-sm focus-ring" />
+          </div>
+          <div>
+            <label for="f-end" class="block text-xs font-medium mb-1">Fecha hasta</label>
+            <input id="f-end" data-testid="filter-end-date" type="date" class="surface border rounded-lg w-full px-3 py-2 text-sm focus-ring" />
+          </div>
+          <div>
+            <label for="f-status" class="block text-xs font-medium mb-1">Estado</label>
+            <select id="f-status" data-testid="filter-status-select" class="surface border rounded-lg w-full px-3 py-2 text-sm focus-ring">
+              <option value="">Todos</option>
+              <option value="PAID">Pagada (PAID)</option>
+              <option value="PENDING">Pendiente (PENDING)</option>
+              <option value="OVERDUE">Vencida (OVERDUE)</option>
+              <option value="CANCELLED">Anulada (CANCELLED)</option>
+            </select>
+          </div>
+          <div class="flex gap-2 lg:col-span-2">
+            <button data-testid="filter-apply-btn" type="submit" class="flex-1 py-2 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium focus-ring">Aplicar filtros</button>
+            <button data-testid="filter-reset-btn" id="filter-reset" type="button" class="py-2 px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 focus-ring">Limpiar</button>
+          </div>
+        </form>
+        <p id="filter-error" data-testid="filter-date-error" role="alert" class="hidden mt-3 text-sm text-red-700 dark:text-red-300 font-medium"></p>
+      </section>
+
+      <section class="surface border rounded-xl overflow-hidden">
+        <div id="loading-state" data-testid="invoices-loading-state" aria-busy="true" class="hidden p-6 space-y-3">
+          <div class="h-8 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
+          <div class="h-8 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
+          <div class="h-8 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
+        </div>
+        <div id="empty-state" data-testid="invoices-empty-state" class="hidden p-10 text-center">
+          <p class="font-semibold">No se encontraron facturas</p>
+          <p class="text-sm muted mt-1">Ajusta el rango de fechas o el estado seleccionado.</p>
+        </div>
+        <div id="table-wrap" class="overflow-x-auto">
+          <table data-testid="invoices-table" class="w-full text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase muted border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="px-4 py-3">Folio</th>
+                <th class="px-4 py-3">Emisión</th>
+                <th class="px-4 py-3">Vencimiento</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Total</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+          <span id="pagination-info" data-testid="pagination-info" class="muted"></span>
+          <div class="flex gap-2">
+            <button id="prev-page" data-testid="pagination-prev-btn" type="button" class="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-600 disabled:opacity-40 focus-ring">Anterior</button>
+            <button id="next-page" data-testid="pagination-next-btn" type="button" class="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-600 disabled:opacity-40 focus-ring">Siguiente</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="detail-modal" data-testid="invoice-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-40 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="surface border rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="modal-title" class="text-lg font-bold"></h2>
+          <p id="modal-sub" class="text-xs muted"></p>
+        </div>
+        <button id="modal-close" data-testid="invoice-detail-close-btn" type="button" aria-label="Cerrar detalle" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 focus-ring">✕</button>
+      </div>
+      <div id="modal-meta" class="grid grid-cols-2 gap-2 text-xs p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70"></div>
+      <table data-testid="invoice-detail-items" class="w-full text-xs border-t border-slate-200 dark:border-slate-700">
+        <thead><tr class="muted text-left"><th class="py-2">Concepto</th><th class="py-2 text-right">Cant.</th><th class="py-2 text-right">Subtotal</th></tr></thead>
+        <tbody id="modal-items-body" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+      </table>
+      <div id="modal-totals" class="text-right text-sm space-y-1 border-t border-slate-200 dark:border-slate-700 pt-3 tabular-nums"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modal-download" data-testid="invoice-detail-download-btn" type="button" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white text-sm font-medium focus-ring">Descargar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INVOICES = [
+      { id: '1001', invoice_number: 'FAC-2023-0001', owner_id: 'usr-cliente-001', issue_date: '2023-03-15', due_date: '2023-04-14', status: 'PAID', currency: 'USD', net_amount: '150.00', tax_amount: '28.50', total_amount: '178.50', payment_method: 'Tarjeta de Crédito', paid_at: '2023-03-16', items: [{ description: 'Suscripción Plan Empresarial - Marzo 2023', quantity: 1, unit_price: '150.00', subtotal: '150.00' }] },
+      { id: '1002', invoice_number: 'FAC-2023-0002', owner_id: 'usr-cliente-001', issue_date: '2023-07-20', due_date: '2023-08-19', status: 'PAID', currency: 'USD', net_amount: '200.00', tax_amount: '38.00', total_amount: '238.00', payment_method: 'Transferencia Bancaria', paid_at: '2023-07-22', items: [{ description: 'Plan Empresarial + Almacenamiento Extra', quantity: 1, unit_price: '200.00', subtotal: '200.00' }] },
+      { id: '1003', invoice_number: 'FAC-2023-0003', owner_id: 'usr-cliente-001', issue_date: '2023-10-05', due_date: '2023-11-04', status: 'PENDING', currency: 'USD', net_amount: '150.00', tax_amount: '28.50', total_amount: '178.50', payment_method: null, paid_at: null, items: [{ description: 'Suscripción Plan Empresarial - Octubre 2023', quantity: 1, unit_price: '150.00', subtotal: '150.00' }] },
+      { id: '1004', invoice_number: 'FAC-2024-0001', owner_id: 'usr-cliente-001', issue_date: '2024-01-10', due_date: '2024-02-09', status: 'OVERDUE', currency: 'USD', net_amount: '180.00', tax_amount: '34.20', total_amount: '214.20', payment_method: null, paid_at: null, items: [{ description: 'Licencia Anual Módulo Reportería', quantity: 2, unit_price: '90.00', subtotal: '180.00' }] }
+    ];
+    const BADGE = {
+      PAID: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+      PENDING: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
+      OVERDUE: 'bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200',
+      CANCELLED: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+    };
+    const state = { token: null, user: null, page: 1, limit: 3, filters: { start: '', end: '', status: '' }, downloading: new Set(), activeInvoice: null };
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(type, msg) {
+      const el = document.createElement('div');
+      el.dataset.testid = type === 'error' ? 'toast-error' : 'toast-success';
+      el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+      el.className = `pointer-events-auto px-4 py-3 rounded-lg shadow-lg border text-sm font-medium ${type === 'error' ? 'bg-red-50 border-red-300 text-red-900 dark:bg-red-950 dark:border-red-700 dark:text-red-100' : 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-950 dark:border-emerald-700 dark:text-emerald-100'}`;
+      el.textContent = msg;
+      $('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function renderRoute(redirected = false) {
+      const authed = Boolean(state.token);
+      $('view-login').classList.toggle('hidden', authed);
+      $('view-portal').classList.toggle('hidden', !authed);
+      $('redirect-notice').classList.toggle('hidden', !redirected || authed);
+      if (authed) {
+        $('user-badge').innerHTML = `<div class="font-semibold">${state.user.full_name}</div><div class="muted">${state.user.email} · ${state.user.role}</div>`;
+        loadInvoices();
+      }
+    }
+
+    function loadInvoices() {
+      $('loading-state').classList.remove('hidden');
+      $('table-wrap').classList.add('hidden');
+      $('empty-state').classList.add('hidden');
+      setTimeout(() => {
+        const filtered = INVOICES.filter((inv) => {
+          if (state.filters.status && inv.status !== state.filters.status) return false;
+          if (state.filters.start && inv.issue_date < state.filters.start) return false;
+          if (state.filters.end && inv.issue_date > state.filters.end) return false;
+          return true;
+        });
+        const total = filtered.length, totalPages = Math.max(1, Math.ceil(total / state.limit));
+        state.page = Math.min(state.page, totalPages);
+        const slice = filtered.slice((state.page - 1) * state.limit, state.page * state.limit);
+        $('loading-state').classList.add('hidden');
+        $('empty-state').classList.toggle('hidden', slice.length > 0);
+        $('table-wrap').classList.toggle('hidden', slice.length === 0);
+        $('invoices-tbody').innerHTML = slice.map((inv) => {
+          const busy = state.downloading.has(inv.id);
+          return `<tr data-testid="invoice-row-${inv.id}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="px-4 py-3 font-medium tabular-nums">${inv.invoice_number}</td>
+            <td class="px-4 py-3 tabular-nums">${inv.issue_date}</td>
+            <td class="px-4 py-3 tabular-nums">${inv.due_date}</td>
+            <td class="px-4 py-3"><span data-testid="invoice-status-${inv.id}" class="px-2 py-0.5 rounded-full text-xs font-semibold ${BADGE[inv.status]}">${inv.status}</span></td>
+            <td class="px-4 py-3 text-right font-semibold tabular-nums">${inv.currency} $${inv.total_amount}</td>
+            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <button data-testid="invoice-detail-btn-${inv.id}" onclick="openDetail('${inv.id}')" class="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-700 focus-ring">Ver detalle</button>
+              <button data-testid="invoice-download-btn-${inv.id}" ${busy ? 'disabled' : ''} onclick="downloadPdf('${inv.id}')" class="px-2.5 py-1 rounded bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white text-xs font-medium inline-flex items-center gap-1.5 focus-ring">
+                ${busy ? `<span data-testid="invoice-download-spinner-${inv.id}" class="spinner"></span><span>Descargando...</span>` : 'Descargar PDF'}
+              </button>
+            </td>
+          </tr>`;
+        }).join('');
+        $('pagination-info').textContent = `Página ${total ? state.page : 0} de ${total ? totalPages : 0} · ${total} factura(s)`;
+        $('prev-page').disabled = state.page <= 1;
+        $('next-page').disabled = state.page >= totalPages || total === 0;
+      }, 180);
+    }
+
+    window.openDetail = (id) => {
+      const inv = INVOICES.find((i) => i.id === id);
+      if (!inv) return;
+      state.activeInvoice = inv;
+      $('modal-title').textContent = `Factura ${inv.invoice_number}`;
+      $('modal-sub').textContent = `ID #${inv.id} · Emitida ${inv.issue_date} · Vence ${inv.due_date}`;
+      $('modal-meta').innerHTML = `<div><strong>Estado:</strong> ${inv.status}</div><div><strong>Pago:</strong> ${inv.payment_method || 'Pendiente'}</div><div><strong>Fecha pago:</strong> ${inv.paid_at || '—'}</div><div><strong>Moneda:</strong> ${inv.currency}</div>`;
+      $('modal-items-body').innerHTML = inv.items.map((it) => `<tr><td class="py-2">${it.description}</td><td class="py-2 text-right">${it.quantity}</td><td class="py-2 text-right tabular-nums">$${it.subtotal}</td></tr>`).join('');
+      $('modal-totals').innerHTML = `<div class="muted">Neto: $${inv.net_amount} · Impuesto: $${inv.tax_amount}</div><div class="font-bold text-base">Total: ${inv.currency} $${inv.total_amount}</div>`;
+      $('detail-modal').classList.remove('hidden');
+      $('modal-close').focus();
+    };
+
+    window.downloadPdf = (id) => {
+      if (state.downloading.has(id)) return;
+      state.downloading.add(id);
+      loadInvoices();
+      setTimeout(() => {
+        state.downloading.delete(id);
+        loadInvoices();
+        if ($('qa-sim-500').checked) {
+          showToast('error', `Error 500: No se pudo descargar el comprobante factura_${id}.pdf. Intenta nuevamente.`);
+          return;
+        }
+        const blob = new Blob([`%PDF-1.4\n% Comprobante simulado factura_${id}.pdf\n%%EOF`], { type: 'application/pdf' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = `factura_${id}.pdf`; a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('success', `Comprobante factura_${id}.pdf descargado correctamente.`);
+      }, 650);
+    };
+
+    $('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = $('login-email').value.trim(), pass = $('login-password').value;
+      const err = $('login-error'), btn = $('login-submit');
+      err.classList.add('hidden');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span><span>Validando...</span>';
+      setTimeout(() => {
+        btn.disabled = false; btn.innerHTML = '<span>Iniciar Sesión</span>';
+        if (email === 'cliente_test@example.com' && pass === 'Password123!') {
+          state.token = 'jwt.bearer.demo-token';
+          state.user = { id: 'usr-cliente-001', email, full_name: 'Cliente Prueba', role: 'cliente', is_active: true };
+          renderRoute();
+        } else {
+          err.textContent = 'Credenciales inválidas. Verifica tu correo y contraseña.';
+          err.classList.remove('hidden');
+          $('login-email').setAttribute('aria-invalid', 'true');
+        }
+      }, 300);
+    });
+
+    $('filter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const start = $('f-start').value, end = $('f-end').value, status = $('f-status').value;
+      const err = $('filter-error');
+      if (start && end && start > end) {
+        err.textContent = 'La fecha "Desde" no puede ser posterior a la fecha "Hasta".';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.filters = { start, end, status }; state.page = 1;
+      loadInvoices();
+    });
+
+    $('filter-reset').addEventListener('click', () => {
+      $('f-start').value = ''; $('f-end').value = ''; $('f-status').value = '';
+      $('filter-error').classList.add('hidden');
+      state.filters = { start: '', end: '', status: '' }; state.page = 1;
+      loadInvoices();
+    });
+
+    $('prev-page').addEventListener('click', () => { if (state.page > 1) { state.page--; loadInvoices(); } });
+    $('next-page').addEventListener('click', () => { state.page++; loadInvoices(); });
+    $('logout-btn').addEventListener('click', () => { state.token = null; state.user = null; renderRoute(); });
+    $('qa-try-protected').addEventListener('click', () => { if (!state.token) renderRoute(true); });
+    $('modal-close').addEventListener('click', () => $('detail-modal').classList.add('hidden'));
+    $('modal-download').addEventListener('click', () => { if (state.activeInvoice) downloadPdf(state.activeInvoice.id); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('detail-modal').classList.add('hidden'); });
+    $('theme-toggle').addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      $('theme-toggle').textContent = dark ? 'Modo Claro' : 'Modo Oscuro';
+    });
+  </script>
+</body>
+</html>

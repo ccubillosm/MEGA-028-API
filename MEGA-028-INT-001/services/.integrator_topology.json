@@ -1,0 +1,6 @@
+{
+  "has_backend": true,
+  "has_frontend": true,
+  "frontend_runtime": "static",
+  "fullstack_api_routes": false
+}

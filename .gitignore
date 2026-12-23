@@ -1,0 +1,18 @@
+# Dependencies (dirs & symlinks)
+node_modules
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Logs & OS
+*.log
+.DS_Store
+
+# Local secrets / bridge config
+ma_config.json
+.env
