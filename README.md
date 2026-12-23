@@ -1,7 +1,7 @@
 # MEGA-028-API
 
 - **Épica:** `MEGA-028`
-- **Iniciativas consolidadas:** `MEGA-028-API-002`
+- **Iniciativas consolidadas:** `MEGA-028-API-001`
 - **Contratos en `contracts/`:** `auth_openapi.json`, `invoices_openapi.json`, `support_openapi.json`
 
 ## Requisitos Previos
