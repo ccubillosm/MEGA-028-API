@@ -1,0 +1,128 @@
+{
+  "overall_status": "PASSED",
+  "quality_score": 92,
+  "summary": "Certificación QA aprobada para MEGA-028-INT-001 (re-auditoría post-remediación). Todas las remediaciones BLOCKER y CRITICAL reportadas previamente fueron verificadas en el código fuente real y validadas en ejecución live: (1) app/routers/mega_028_api_001.py monta auth_router sobre el APIRouter exportado y elimina los decoradores inválidos @router.exception_handler; (2) app/main.py registra los exception handlers de AuthHTTPException y RequestValidationError en la instancia principal FastAPI; (3) backend/auth/router.py y schemas.py exponen GET /api/auth/soporte/check cumpliendo exactamente contracts/auth_openapi.json; (4) services/frontend/ arranca como servidor Vite/React real (VITE v6.4.6) sirviendo id=\"root\" y /src/main.tsx en lugar del placeholder estático; y (5) la suite E2E completa pasó 13/13 (exit_code=0) con verificación SHA-256 3/3, conformidad OpenAPI live, flujo JWT+RBAC, facturas filtradas + descarga real PDF (%PDF-), ciclo de vida completo de tickets de soporte y trazabilidad 31/31 de data-testid. Solo se registran observaciones menores (MINOR/INFO) de portabilidad e higiene.",
+  "test_plan_summary": "1) Compilación sintáctica (py_compile) de tests/test_e2e_*.py y módulos Python remediados en services/backend/. 2) Verificación de sincronización entre services/frontend/src y services/frontend/frontend/src (diff -rq). 3) Ejecución live de la suite E2E pytest (tests/test_e2e_contracts.py, tests/test_e2e_auth_invoices.py, tests/test_e2e_support_portal.py) levantando backend FastAPI/Uvicorn y frontend React/Vite en puertos efímeros. 4) Auditoría de logs reales (e2e_backend.log, e2e_frontend.log) y revisión de código estilo CodeRabbit.",
+  "test_execution": {
+    "framework": "pytest",
+    "command": "E2E_BACKEND_PYTHON=/tmp/mega028_e2e_venv/bin/python /tmp/mega028_e2e_venv/bin/pytest -v tests/test_e2e_contracts.py tests/test_e2e_auth_invoices.py tests/test_e2e_support_portal.py",
+    "exit_code": 0,
+    "total_tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "test_files_created": [],
+    "raw_output": "platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /tmp/mega028_e2e_venv/bin/python\ncollected 13 items\n\ntests/test_e2e_contracts.py::test_contract_sha256_integrity[auth_openapi.json-e80ded92ef5dd909f1c8b99ce9f651b656d64b481dd2986b014f0ad443aabe85] PASSED [  7%]\ntests/test_e2e_contracts.py::test_contract_sha256_integrity[invoices_openapi.json-092e1fb71b802978cf53af8dad4f54e732c592641010dbf2459ad26e3f404ae0] PASSED [ 15%]\ntests/test_e2e_contracts.py::test_contract_sha256_integrity[support_openapi.json-3cf75d90cbeacbd5681f848d90a2a438f83e9e8a1e9b3ec076f08cd2adb6d6fb] PASSED [ 23%]\ntests/test_e2e_contracts.py::test_contract_openapi_structure[auth_openapi.json-expected_paths0] PASSED [ 30%]\ntests/test_e2e_contracts.py::test_contract_openapi_structure[invoices_openapi.json-expected_paths1] PASSED [ 38%]\ntests/test_e2e_contracts.py::test_contract_openapi_structure[support_openapi.json-expected_paths2] PASSED [ 46%]\ntests/test_e2e_contracts.py::test_backend_openapi_exposes_all_contract_paths PASSED [ 53%]\ntests/test_e2e_auth_invoices.py::test_auth_login_invalid_credentials_returns_401 PASSED [ 61%]\ntests/test_e2e_auth_invoices.py::test_auth_login_refresh_me_and_rbac_flow PASSED [ 69%]\ntests/test_e2e_auth_invoices.py::test_invoices_filtered_query_detail_and_pdf_receipt PASSED [ 76%]\ntests/test_e2e_support_portal.py::test_support_ticket_full_lifecycle PASSED [ 84%]\ntests/test_e2e_support_portal.py::test_frontend_server_responds_html PASSED [ 92%]\ntests/test_e2e_support_portal.py::test_frontend_source_preserves_required_data_testids PASSED [100%]\n\n13 passed, 2 warnings in 13.35s\nPY_COMPILE_OK\nSRC_SYNC_OK"
+  },
+  "dod_audit": {
+    "po": {
+      "status": "PASSED",
+      "score": 95,
+      "items": [
+        {
+          "criterion": "Orquestar servicios de autenticación, facturas, soporte y portal React verificando conectividad.",
+          "status": "PASSED",
+          "evidence": "Backend federado Uvicorn (127.0.0.1:58176) y frontend Vite v6.4.6 (127.0.0.1:58220) arrancados dinámicamente vía tests/conftest.py; conectividad y HTML React real verificados."
+        },
+        {
+          "criterion": "Validar flujo E2E de login, consulta filtrada de facturas y descarga real de comprobante PDF.",
+          "status": "PASSED",
+          "evidence": "tests/test_e2e_auth_invoices.py PASSED (3/3): login 200/401, refresh 200/401, /api/auth/me 200/401, /api/auth/soporte/check 200/403/401, listado filtrado PAID + 422 rango inválido, detalle 200/403/404 y PDF válido (%PDF-)."
+        },
+        {
+          "criterion": "Validar flujo E2E de creación, seguimiento y respuesta de tickets en el panel de soporte.",
+          "status": "PASSED",
+          "evidence": "tests/test_e2e_support_portal.py::test_support_ticket_full_lifecycle PASSED: 401 sin token, 422 payload incompleto, POST 201 abierto, GET filtrado, GET 404, PATCH 403 cliente, respuesta soporte 200 resuelto, cierre cliente 200 cerrado, inmutabilidad 400 TICKET_CLOSED."
+        },
+        {
+          "criterion": "Verificar cumplimiento de contratos OpenAPI y emitir reporte final de certificación.",
+          "status": "PASSED",
+          "evidence": "SHA-256 canónicos 3/3 OK, estructura OpenAPI 3.0.x + BearerAuth 3/3 OK y conformidad live contra GET /openapi.json verificada sin operaciones faltantes."
+        }
+      ]
+    },
+    "uxui": {
+      "status": "PASSED",
+      "score": 90,
+      "items": [
+        {
+          "criterion": "Trazabilidad de 31 atributos data-testid requeridos en el portal React.",
+          "status": "PASSED",
+          "evidence": "31/31 selectores presentes en services/frontend/frontend/src/**/*.tsx y sincronizados con services/frontend/src (diff -rq OK)."
+        },
+        {
+          "criterion": "Verificación de bundle React/Vite real en servidor frontend.",
+          "status": "PASSED",
+          "evidence": "test_frontend_server_responds_html PASSED: rechaza placeholder 'Application Ready' y confirma id=\"root\" y /src/main.tsx en Vite v6.4.6."
+        }
+      ]
+    },
+    "arch": {
+      "status": "PASSED",
+      "score": 92,
+      "items": [
+        {
+          "criterion": "Integridad SHA-256 de contratos canónicos (contracts/*.json).",
+          "status": "PASSED",
+          "evidence": "auth_openapi.json, invoices_openapi.json y support_openapi.json coinciden con los SHA-256 esperados."
+        },
+        {
+          "criterion": "Montaje correcto de routers FastAPI y exception handlers en services/backend/app/.",
+          "status": "PASSED",
+          "evidence": "mega_028_api_001.py usa router.include_router(auth_router) sin @router.exception_handler; app/main.py registra los handlers de AuthHTTPException y RequestValidationError."
+        },
+        {
+          "criterion": "Conformidad de endpoints con contracts/auth_openapi.json.",
+          "status": "PASSED",
+          "evidence": "GET /api/auth/soporte/check expuesto devolviendo RoleCheckResponse {authorized, email, role, message}."
+        },
+        {
+          "criterion": "Higiene de pruebas E2E y documentación de equivalencia.",
+          "status": "PASSED",
+          "evidence": "e2e/README.md documenta equivalencia de artefactos con tests/test_e2e_*.py; proxy /api dinámico en services/frontend/vite.config.ts."
+        }
+      ]
+    }
+  },
+  "coderabbit_review": [
+    {
+      "severity": "MINOR",
+      "file": "services/frontend/node_modules",
+      "line_start": 1,
+      "line_end": 1,
+      "category": "BOUNDARY",
+      "finding": "node_modules es un symlink absoluto hacia /Users/acidlabs/Desktop/MEGA-028/MEGA-028-WEB-002/frontend/node_modules. Funciona en este entorno local pero reduce la portabilidad si el repositorio se mueve o ejecuta en CI aislado.",
+      "suggested_fix": "En entornos limpios o CI, ejecutar npm ci dentro de services/frontend/ en lugar de depender de un symlink externo."
+    },
+    {
+      "severity": "MINOR",
+      "file": "services/backend/app/main.py",
+      "line_start": 63,
+      "line_end": 65,
+      "category": "BOUNDARY",
+      "finding": "e2e_backend.log registra UserWarning: Duplicate Operation ID health_check_health_get porque tanto app/main.py como app/routers/mega_028_api_001.py declaran una ruta GET /health.",
+      "suggested_fix": "Renombrar el operation_id o eliminar la ruta /health duplicada en uno de los módulos."
+    },
+    {
+      "severity": "MINOR",
+      "file": "services/frontend/frontend/index.html",
+      "line_start": 1,
+      "line_end": 1,
+      "category": "LAYOUT",
+      "finding": "Existen dos copias sincronizadas de la app React (services/frontend/src y services/frontend/frontend/src), por lo que Vite escanea ambos index.html en el arranque.",
+      "suggested_fix": "Consolidar en una sola raíz de frontend si el pipeline ya no requiere la subcarpeta anidada services/frontend/frontend/."
+    },
+    {
+      "severity": "INFO",
+      "file": "services/backend/backend/auth/router.py",
+      "line_start": 115,
+      "line_end": 131,
+      "category": "BOUNDARY",
+      "finding": "El endpoint heredado GET /api/auth/support-only se preservó por retrocompatibilidad junto al endpoint contractual GET /api/auth/soporte/check.",
+      "suggested_fix": "Mantener mientras existan consumidores heredados o deprecar en una futura versión mayor."
+    }
+  ],
+  "remediation_instructions": [],
+  "_metrics": {
+    "model_used": "Gemini Helium (Medium)"
+  }
+}

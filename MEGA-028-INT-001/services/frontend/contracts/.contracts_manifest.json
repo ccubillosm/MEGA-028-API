@@ -1,0 +1,31 @@
+{
+  "contracts": {
+    "auth_openapi.json": {
+      "contract_key": "auth_openapi.json",
+      "sha256": "e80ded92ef5dd909f1c8b99ce9f651b656d64b481dd2986b014f0ad443aabe85",
+      "version": "1.0.0",
+      "interface_type": "OPENAPI_3_1",
+      "producer_issue_key": "MEGA-028-API-001",
+      "injected_at": "2026-12-22T23:58:17.203994+00:00",
+      "target_relative_path": "services/MEGA-028-WEB-002/contracts/auth_openapi.json"
+    },
+    "invoices_openapi.json": {
+      "contract_key": "invoices_openapi.json",
+      "sha256": "092e1fb71b802978cf53af8dad4f54e732c592641010dbf2459ad26e3f404ae0",
+      "version": "1.0.0",
+      "interface_type": "OPENAPI_3_1",
+      "producer_issue_key": "MEGA-028-API-002",
+      "injected_at": "2026-12-23T00:39:11.893208+00:00",
+      "target_relative_path": "services/MEGA-028-WEB-001/contracts/invoices_openapi.json"
+    },
+    "support_openapi.json": {
+      "contract_key": "support_openapi.json",
+      "sha256": "3cf75d90cbeacbd5681f848d90a2a438f83e9e8a1e9b3ec076f08cd2adb6d6fb",
+      "version": "1.0.0",
+      "interface_type": "OPENAPI_3_1",
+      "producer_issue_key": "MEGA-028-API-003",
+      "injected_at": "2026-12-23T01:30:56.686261+00:00",
+      "target_relative_path": "services/MEGA-028-WEB-002/contracts/support_openapi.json"
+    }
+  }
+}

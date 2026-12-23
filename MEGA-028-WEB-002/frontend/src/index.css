@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --border-subtle: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --brand-primary: #1d4ed8;
+  --brand-hover: #1e40af;
+  --status-paid-fg: #065f46;
+  --status-paid-bg: #d1fae5;
+  --status-pending-fg: #92400e;
+  --status-pending-bg: #fef3c7;
+  --status-overdue-fg: #991b1b;
+  --status-overdue-bg: #fee2e2;
+  --status-cancelled-fg: #334155;
+  --status-cancelled-bg: #e2e8f0;
+  --status-abierto-fg: #1e40af;
+  --status-abierto-bg: #dbeafe;
+  --status-progreso-fg: #92400e;
+  --status-progreso-bg: #fef3c7;
+  --status-resuelto-fg: #065f46;
+  --status-resuelto-bg: #d1fae5;
+  --status-cerrado-fg: #334155;
+  --status-cerrado-bg: #e2e8f0;
+  --danger-action-fg: #b91c1c;
+  --danger-action-bg: #fee2e2;
+}
+
+.dark {
+  --bg-canvas: #0f172a;
+  --bg-surface: #1e293b;
+  --border-subtle: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --brand-primary: #3b82f6;
+  --brand-hover: #2563eb;
+  --status-paid-fg: #6ee7b7;
+  --status-paid-bg: #064e3b;
+  --status-pending-fg: #fcd34d;
+  --status-pending-bg: #78350f;
+  --status-overdue-fg: #fca5a5;
+  --status-overdue-bg: #7f1d1d;
+  --status-cancelled-fg: #cbd5e1;
+  --status-cancelled-bg: #334155;
+  --status-abierto-fg: #93c5fd;
+  --status-abierto-bg: #1e3a8a;
+  --status-progreso-fg: #fcd34d;
+  --status-progreso-bg: #78350f;
+  --status-resuelto-fg: #6ee7b7;
+  --status-resuelto-bg: #064e3b;
+  --status-cerrado-fg: #cbd5e1;
+  --status-cerrado-bg: #334155;
+  --danger-action-fg: #fca5a5;
+  --danger-action-bg: #7f1d1d;
+}
+
+@layer base {
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.status-badge-paid {
+  color: var(--status-paid-fg);
+  background-color: var(--status-paid-bg);
+}
+
+.status-badge-pending {
+  color: var(--status-pending-fg);
+  background-color: var(--status-pending-bg);
+}
+
+.status-badge-overdue {
+  color: var(--status-overdue-fg);
+  background-color: var(--status-overdue-bg);
+}
+
+.status-badge-cancelled {
+  color: var(--status-cancelled-fg);
+  background-color: var(--status-cancelled-bg);
+}
+
+.status-badge-abierto {
+  color: var(--status-abierto-fg);
+  background-color: var(--status-abierto-bg);
+}
+
+.status-badge-en_progreso {
+  color: var(--status-progreso-fg);
+  background-color: var(--status-progreso-bg);
+}
+
+.status-badge-resuelto {
+  color: var(--status-resuelto-fg);
+  background-color: var(--status-resuelto-bg);
+}
+
+.status-badge-cerrado {
+  color: var(--status-cerrado-fg);
+  background-color: var(--status-cerrado-bg);
+}
+
+.danger-action {
+  color: var(--danger-action-fg);
+  background-color: var(--danger-action-bg);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: spin 0.75s linear infinite;
+}
+

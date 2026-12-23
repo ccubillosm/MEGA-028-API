@@ -1,0 +1,145 @@
+{
+  "overall_status": "PASSED",
+  "quality_score": 96,
+  "summary": "Auditoría QA y CodeRabbit aprobada para MEGA-028-WEB-002. Los 4 archivos principales solicitados (supportApi.ts, SupportPage.tsx, TicketForm.tsx, TicketDetail.tsx) junto con types/support.ts, index.css, PortalHeader.tsx y App.tsx cumplen todos los criterios de aceptación Gherkin, reglas de negocio BR-01..BR-04, conformidad SHA-256 de auth_openapi.json y support_openapi.json, RBAC en UI y servicio (ApiError 403), accesibilidad WCAG 2.1 AA y no-regresión del portal base. 12/12 pruebas Vitest pasando, tsc --noEmit y vite build EXIT 0.",
+  "test_plan_summary": "Se ejecutó verificación integral en terminal: (1) Validación SHA-256 de contratos sellados auth_openapi.json y support_openapi.json; (2) Revisión estática anti-stubs/anti-any en todos los archivos de soporte; (3) Auditoría de alcance confirmando que AuthContext.tsx, LoginPage.tsx e InvoicesPage.tsx no fueron alterados; (4) Ejecución de npm run typecheck (tsc --noEmit), npm test (vitest run: portal.test.tsx + support.test.tsx) y npm run build (vite build).",
+  "test_execution": {
+    "framework": "vitest",
+    "command": "cd frontend && npm run typecheck && npm test && npm run build",
+    "exit_code": 0,
+    "total_tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "test_files_created": [],
+    "raw_output": "tsc --noEmit: EXIT 0\nvitest run: Test Files 2 passed (2) | Tests 12 passed (12) | Duration 9.88s (portal.test.tsx 7/7, support.test.tsx 5/5)\nvite build: built in 4.02s (dist/index.html 0.48 kB, dist/assets/index-M_kxvO3r.css 17.56 kB, dist/assets/index-CiVewTon.js 217.08 kB)\nSHA-256 contracts:\ne80ded92ef5dd909f1c8b99ce9f651b656d64b481dd2986b014f0ad443aabe85 auth_openapi.json (MATCH)\n3cf75d90cbeacbd5681f848d90a2a438f83e9e8a1e9b3ec076f08cd2adb6d6fb support_openapi.json (MATCH)"
+  },
+  "dod_audit": {
+    "po": {
+      "status": "PASSED",
+      "score": 100,
+      "items": [
+        {
+          "id": "PO-1",
+          "requirement": "Creación exitosa de ticket con Bearer token y aparición en tabla (Happy Path)",
+          "status": "PASS",
+          "code_evidence": "TicketForm.tsx llama createSupportTicket -> requestJson con requiresAuth: true (supportApi.ts L29-L36), SupportPage.tsx agrega el ticket y emite toast-success. Verificado en support.test.tsx."
+        },
+        {
+          "id": "PO-2",
+          "requirement": "Validación de campos obligatorios y bloqueo HTTP ante asunto vacío o mensaje < 20 chars (Edge Case 1 / BR-02)",
+          "status": "PASS",
+          "code_evidence": "validateTicketForm en TicketForm.tsx L16-L43 valida asunto (1..100), categoría predefinida y mensaje (20..4000) mostrando errores role='alert' y aria-invalid='true' sin invocar fetch."
+        },
+        {
+          "id": "PO-3",
+          "requirement": "Restricción RBAC para cerrar tickets según rol autenticado (Edge Case 2 / BR-03)",
+          "status": "PASS",
+          "code_evidence": "TicketDetail.tsx L189 renderiza ticket-status-select y ticket-close-btn solo cuando isSupportAgent(currentUserRole) && !isClosed. supportApi.ts L65-L112 lanza ApiError(403) programáticamente si actorRole !== 'soporte'."
+        },
+        {
+          "id": "PO-4",
+          "requirement": "Accesibilidad y navegación por teclado WCAG 2.1 AA",
+          "status": "PASS",
+          "code_evidence": "Labels htmlFor/aria-label, aria-required, aria-invalid, aria-describedby, aria-live='polite' en ToastContainer.tsx, *:focus-visible en index.css L70-L73 y orden de Tab verificado en support.test.tsx."
+        },
+        {
+          "id": "PO-5",
+          "requirement": "Respeto al alcance: no reimplementar AuthContext, login ni facturas",
+          "status": "PASS",
+          "code_evidence": "AuthContext.tsx, LoginPage.tsx e InvoicesPage.tsx conservan sus archivos y marcas originales sin modificaciones; las 7 pruebas de portal.test.tsx pasan sin regresiones."
+        }
+      ]
+    },
+    "uxui": {
+      "status": "PASSED",
+      "score": 96,
+      "items": [
+        {
+          "id": "UX-1",
+          "requirement": "Presencia y exactitud de selectores data-testid obligatorios",
+          "status": "PASS",
+          "code_evidence": "Verificados todos los data-testid en SupportPage.tsx, TicketForm.tsx, TicketDetail.tsx, PortalHeader.tsx y ToastContainer.tsx."
+        },
+        {
+          "id": "UX-2",
+          "requirement": "Tokens semánticos Light/Dark mode para estados de ticket",
+          "status": "PASS",
+          "code_evidence": "index.css define --status-abierto-*, --status-progreso-*, --status-resuelto-*, --status-cerrado-* y --danger-action-* en :root y .dark."
+        },
+        {
+          "id": "UX-3",
+          "requirement": "Estados Loading, Empty, Error y Ticket Cerrado no bloqueantes",
+          "status": "PASS",
+          "code_evidence": "SupportPage.tsx renderiza tickets-loading-state (skeleton) y tickets-empty-state; TicketDetail.tsx renderiza ticket-detail-empty y ticket-closed-notice; ToastContainer maneja toast-success y toast-error."
+        }
+      ]
+    },
+    "arch": {
+      "status": "PASSED",
+      "score": 95,
+      "items": [
+        {
+          "id": "AR-1",
+          "requirement": "Conformidad SHA-256 de contratos sellados auth_openapi.json y support_openapi.json",
+          "status": "PASS",
+          "code_evidence": "auth_openapi.json = e80ded92ef5dd909f1c8b99ce9f651b656d64b481dd2986b014f0ad443aabe85; support_openapi.json = 3cf75d90cbeacbd5681f848d90a2a438f83e9e8a1e9b3ec076f08cd2adb6d6fb."
+        },
+        {
+          "id": "AR-2",
+          "requirement": "Tipado estricto derivado de OpenAPI sin uso de any ni stubs (BR-04)",
+          "status": "PASS",
+          "code_evidence": "frontend/src/types/support.ts tipa todos los esquemas de support_openapi.json y se reexporta desde contracts.ts. grep confirmó 0 ocurrencias de any, TODO, FIXME o console.log."
+        },
+        {
+          "id": "AR-3",
+          "requirement": "Reutilización de cliente autenticado api.ts (requestJson, Bearer y refresh 401)",
+          "status": "PASS",
+          "code_evidence": "supportApi.ts importa requestJson y ApiError desde ./api (api.ts L155-L227) sin duplicar lógica de tokens ni fetch."
+        }
+      ]
+    }
+  },
+  "coderabbit_review": [
+    {
+      "severity": "MINOR",
+      "file": "frontend/src/components/TicketDetail.tsx",
+      "line_start": 214,
+      "line_end": 225,
+      "category": "DESIGN_SYSTEM",
+      "finding": "El botón ticket-close-btn combina la clase semántica .danger-action con colores de borde hardcoded (border-red-300 dark:border-red-800) en lugar de un token CSS dedicado.",
+      "suggested_fix": "Definir --danger-action-border en :root y .dark en frontend/src/index.css y aplicarlo desde .danger-action para centralizar los tokens de diseño."
+    },
+    {
+      "severity": "MINOR",
+      "file": "frontend/src/pages/SupportPage.tsx",
+      "line_start": 108,
+      "line_end": 122,
+      "category": "INTERACTIVITY",
+      "finding": "Al crear un ticket mientras existe un filtro distinto a 'abierto', setFilterStatus('') dispara un refetch completo con estado skeleton justo después de mostrar el ticket recién creado.",
+      "suggested_fix": "Opcionalmente mantener el ticket visible o realizar una recarga silenciosa sin parpadeo del skeleton cuando el cambio de filtro proviene de una creación reciente."
+    },
+    {
+      "severity": "INFO",
+      "file": "frontend/src/components/TicketDetail.tsx",
+      "line_start": 300,
+      "line_end": 318,
+      "category": "BOUNDARY",
+      "finding": "El textarea ticket-reply-input no define maxLength={4000}, mientras que TicketUpdateRequest.respuesta en support_openapi.json especifica maxLength: 4000.",
+      "suggested_fix": "Agregar maxLength={4000} al textarea ticket-reply-input y validar trimmed.length <= 4000 en handleReplySubmit para paridad total con el contrato."
+    },
+    {
+      "severity": "INFO",
+      "file": "frontend/src/components/TicketForm.tsx",
+      "line_start": 25,
+      "line_end": 29,
+      "category": "BOUNDARY",
+      "finding": "La validación de asunto exige maxLength 100 conforme a BR-02, más estricta que el máximo de 200 definido en support_openapi.json.",
+      "suggested_fix": "Sin acción obligatoria: el comportamiento es correcto según BR-02. Documentar en caso de que producto decida unificar ambos límites."
+    }
+  ],
+  "remediation_instructions": [],
+  "_metrics": {
+    "model_used": "Gemini Helium (Medium)",
+    "duration_ms": 65000
+  }
+}

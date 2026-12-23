@@ -16,6 +16,7 @@ Thumbs.db
 .agentscontext/ma_config.json
 .agentscontext/.env
 .agentscontext/*.tmp
+ma_config.json
 .antigravity/rules.md
 
 # Python
@@ -31,8 +32,8 @@ venv/
 dist/
 build/
 
-# Node / Frontend / E2E
-node_modules/
+# Node / Frontend / E2E (dirs & symlinks)
+node_modules
 test-results/
 playwright-report/
 blob-report/

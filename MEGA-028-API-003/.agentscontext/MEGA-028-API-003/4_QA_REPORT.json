@@ -1,0 +1,141 @@
+{
+  "overall_status": "PASSED",
+  "quality_score": 94,
+  "summary": "Auditoría QA completada para MEGA-028-API-003 (Panel de Soporte y Gestión de Tickets). Se verificaron los 4 endpoints REST bajo /api/support, validaciones Pydantic v2, autenticación Bearer JWT HS256, RBAC cliente vs soporte, inmutabilidad de tickets cerrados (400 TICKET_CLOSED), orden estricto de evaluación en PATCH (401 -> 422 -> 404 -> 403 propietario -> 400 cerrado -> 403 transición -> 200), contrato OpenAPI 3.0.3 exportado en contracts/support_openapi.json e integridad SHA-256 intacta de services/MEGA-028-API-003/contracts/auth_openapi.json. Pytest pasó 19/19 pruebas (10 de soporte + 9 de no-regresión facturas) con shim efímero en memoria para bcrypt (ausente en el venv del host). Se documentan hallazgos menores y una incidencia preexistente upstream en app/routers/mega_028_api_001.py:23 (fuera de alcance).",
+  "test_plan_summary": "1) Revisión estática línea por línea estilo CodeRabbit sobre app/schemas/mega_028_api_003.py, app/services/mega_028_api_003.py, app/routers/mega_028_api_003.py, contracts/support_openapi.json y tests/test_mega_028_api_003.py. 2) Verificación py_compile en los 4 archivos Python. 3) Ejecución Pytest de tests/test_mega_028_api_003.py y tests/test_mega_028_api_002.py (19 tests). 4) Batería extendida QA validando 401 en todos los endpoints, precedencia 403 vs 400 vs 403 en PATCH, atomicidad ante rechazo de transición, validación de espacios/extras en PATCH, paridad de build_support_openapi_spec() y SHA-256 del contrato sellado auth_openapi.json.",
+  "test_execution": {
+    "framework": "pytest",
+    "command": "/Users/acidlabs/Desktop/MultiAgente/.venv/bin/python3 -m pytest -v tests/test_mega_028_api_003.py tests/test_mega_028_api_002.py (con shim efímero en memoria para bcrypt)",
+    "exit_code": 0,
+    "total_tests": 19,
+    "passed": 19,
+    "failed": 0,
+    "test_files_created": [],
+    "raw_output": "19 passed, 4 warnings in 0.76s (PYTEST_EXIT_CODE=0)\ntests/test_mega_028_api_003.py: 10 passed\ntests/test_mega_028_api_002.py: 9 passed\nALL_EXTENDED_QA_CHECKS_PASSED\nNota de entorno: Sin shim, la colección falla por ModuleNotFoundError: No module named 'bcrypt' (dependencia del upstream backend/auth/service.py). Preexistente upstream: import app.main lanza AttributeError: 'APIRouter' object has no attribute 'exception_handler' en app/routers/mega_028_api_001.py:23."
+  },
+  "dod_audit": {
+    "po": {
+      "status": "PASSED",
+      "score": 100,
+      "items": [
+        {
+          "id": "PO-1",
+          "requirement": "Creación exitosa de ticket por cliente (POST /api/support/tickets -> 201, estado abierto, persistido)",
+          "status": "PASS",
+          "code_evidence": "app/routers/mega_028_api_003.py:31-62 y app/services/mega_028_api_003.py:194-212; validado en test_create_ticket_happy_path y test_create_ticket_default_categoria."
+        },
+        {
+          "id": "PO-2",
+          "requirement": "Listado filtrado por estado y aislamiento por rol (GET /api/support/tickets)",
+          "status": "PASS",
+          "code_evidence": "app/routers/mega_028_api_003.py:65-95 y app/services/mega_028_api_003.py:214-226; validado en test_list_tickets_isolation_and_status_filter."
+        },
+        {
+          "id": "PO-3",
+          "requirement": "Consulta de ticket por ID con control de acceso cliente vs soporte (GET /api/support/tickets/{id} -> 403 ajeno, 404 inexistente)",
+          "status": "PASS",
+          "code_evidence": "app/routers/mega_028_api_003.py:98-134 y app/services/mega_028_api_003.py:228-246; validado en test_get_ticket_by_id_rbac_and_not_found."
+        },
+        {
+          "id": "PO-4",
+          "requirement": "Intento de actualizar ticket cerrado rechazado con 400 TICKET_CLOSED (PATCH /api/support/tickets/TICK-999)",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_003.py:276-281; validado en test_patch_closed_ticket_returns_400 y test_patch_lifecycle_and_rbac_rules."
+        },
+        {
+          "id": "PO-5",
+          "requirement": "Seguridad JWT Bearer obligatoria (401 sin token o token inválido/refresh) y contrato exportado en contracts/support_openapi.json",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_003.py:42-86, contracts/support_openapi.json y app/routers/mega_028_api_003.py:739-751; validado en test_list_tickets_unauthorized_without_token, test_list_tickets_rejects_refresh_and_invalid_tokens y test_support_openapi_contract_and_upstream_integrity."
+        }
+      ]
+    },
+    "uxui": {
+      "status": "SKIPPED",
+      "score": 100,
+      "items": []
+    },
+    "arch": {
+      "status": "PASSED",
+      "score": 95,
+      "items": [
+        {
+          "id": "AR-1",
+          "requirement": "Integridad intacta del contrato upstream sellado services/MEGA-028-API-003/contracts/auth_openapi.json",
+          "status": "PASS",
+          "code_evidence": "SHA-256 verificado: e80ded92ef5dd909f1c8b99ce9f651b656d64b481dd2986b014f0ad443aabe85."
+        },
+        {
+          "id": "AR-2",
+          "requirement": "Alineación estricta con auth_openapi.json (roles cliente/soporte, BearerAuth, ErrorResponse {detail, code}, HTTPValidationError)",
+          "status": "PASS",
+          "code_evidence": "app/schemas/mega_028_api_003.py:7,17-19 reutiliza UserRole y UserProfile de backend/auth/schemas.py y define SupportErrorResponse(detail, code)."
+        },
+        {
+          "id": "AR-3",
+          "requirement": "Orden estricto y atomicidad en PATCH (401 -> 422 -> 404 -> 403 propietario -> 400 cerrado -> 403 transición -> 200)",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_003.py:248-311; verificado con pruebas de precedencia (cliente_2 sobre TICK-999 -> 403, cliente_1 sobre TICK-999 con estado=en_progreso -> 400) y atomicidad (respuesta + estado prohibido no persiste respuesta)."
+        },
+        {
+          "id": "AR-4",
+          "requirement": "Paridad de contracts/support_openapi.json (OpenAPI 3.0.3) con export_support_openapi() y alcance libre de UI/facturación",
+          "status": "PASS",
+          "code_evidence": "build_support_openapi_spec() coincide exactamente con contracts/support_openapi.json en disco; no se modificaron app/main.py, main.py ni módulos de facturación/UI."
+        }
+      ]
+    }
+  },
+  "coderabbit_review": [
+    {
+      "severity": "WARNING",
+      "file": "app/routers/mega_028_api_001.py",
+      "line_start": 23,
+      "line_end": 44,
+      "category": "BOUNDARY",
+      "finding": "Hallazgo preexistente upstream (fuera del alcance de MEGA-028-API-003): se utiliza @router.exception_handler(...) sobre una instancia de APIRouter, lo que provoca AttributeError al importar app.main:app (y bloquea tests/test_smoke.py).",
+      "suggested_fix": "En una iniciativa de mantenimiento del módulo auth/core, registrar los exception handlers sobre la instancia FastAPI (app) en lugar de APIRouter."
+    },
+    {
+      "severity": "MINOR",
+      "file": "app/routers/mega_028_api_003.py",
+      "line_start": 187,
+      "line_end": 736,
+      "category": "BOUNDARY",
+      "finding": "build_support_openapi_spec() mantiene una copia declarativa manual del contrato OpenAPI 3.0.3 en lugar de derivarlo dinámicamente desde FastAPI.get_openapi(), lo que incrementa riesgo de desincronización ante cambios futuros.",
+      "suggested_fix": "Considerar generar el esquema dinámicamente o añadir un test de contrato que compare cada path/schema generado por FastAPI contra contracts/support_openapi.json."
+    },
+    {
+      "severity": "MINOR",
+      "file": "app/services/mega_028_api_003.py",
+      "line_start": 24,
+      "line_end": 25,
+      "category": "DATA_SECURITY",
+      "finding": "JWT_SECRET_KEY usa un valor por defecto hardcodeado ('constellation-shared-jwt-secret-2026') alineado con backend/auth/service.py:11 para entornos locales de pruebas.",
+      "suggested_fix": "En despliegues productivos exigir JWT_SECRET_KEY mediante variable de entorno sin fallback hardcodeado."
+    },
+    {
+      "severity": "MINOR",
+      "file": "tests/test_mega_028_api_003.py",
+      "line_start": 21,
+      "line_end": 21,
+      "category": "BOUNDARY",
+      "finding": "La variable de módulo test_app comienza con 'test_', provocando PytestCollectionWarning durante la recolección de Pytest.",
+      "suggested_fix": "Renombrar test_app a support_test_app o _test_app para silenciar la advertencia."
+    },
+    {
+      "severity": "INFO",
+      "file": "app/services/mega_028_api_003.py",
+      "line_start": 42,
+      "line_end": 86,
+      "category": "BOUNDARY",
+      "finding": "authenticate_bearer_credentials() encapsula la decodificación JWT HS256 y consulta auth_service.get_user_profile() para devolver code='UNAUTHORIZED' conforme a support_openapi.json (mientras backend/auth/router.py devuelve INVALID_TOKEN). No duplica login ni emisión de tokens.",
+      "suggested_fix": "Mantener sincronizados JWT_SECRET_KEY y JWT_ALGORITHM con backend/auth/service.py importándolos directamente en lugar de redefinirlos."
+    }
+  ],
+  "remediation_instructions": [],
+  "_metrics": {
+    "model_used": "Gemini Helium (Medium)",
+    "duration_ms": 45000
+  }
+}

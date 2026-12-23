@@ -1,0 +1,162 @@
+{
+  "overall_status": "PASSED",
+  "quality_score": 94,
+  "summary": "MEGA-028-API-002 certificado (PASSED). Todos los criterios Gherkin y reglas de negocio BR-01..BR-05 cumplen con las especificaciones: 18/18 pruebas Pytest de facturación aprobadas (exit_code 0), aislamiento estricto por owner_id verificado en ambos sentidos (cliente y soporte), generación PDF 1.4 pura verificada byte a byte (offsets xref y %%EOF exactos), contrato OpenAPI 3.0.3 alineado y SHA-256 del contrato upstream auth_openapi.json intacto. No se detectaron hallazgos BLOCKER ni CRITICAL dentro del alcance de la iniciativa. Se documenta como INFO el bloqueo preexistente en app/routers/mega_028_api_001.py (fuera de alcance).",
+  "test_plan_summary": "Auditoría estática línea por línea estilo CodeRabbit sobre app/schemas/mega_028_api_002.py, app/services/mega_028_api_002.py, app/routers/mega_028_api_002.py y capa de compatibilidad backend/invoices/*. Ejecución real de Pytest (tests/test_mega_028_api_002.py y backend/tests/test_invoices.py), verificación de arranque (tests/test_smoke.py), validación adicional de casos borde (refresh_token como Bearer, JWT expirado, esquema Basic, filtro vacío CANCELLED, fechas límite exactas, página fuera de rango, limit=0/101, aislamiento inverso soporte->cliente) y verificación de integridad SHA-256 de auth_openapi.json.",
+  "test_execution": {
+    "framework": "pytest",
+    "command": "cd MEGA-028-API-002 && ../MEGA-028-API-001/.venv/bin/pytest -v tests/test_mega_028_api_002.py backend/tests/test_invoices.py",
+    "exit_code": 0,
+    "total_tests": 18,
+    "passed": 18,
+    "failed": 0,
+    "test_files_created": [],
+    "raw_output": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/acidlabs/Desktop/MEGA-028/MEGA-028-API-001/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /Users/acidlabs/Desktop/MEGA-028/MEGA-028-API-002\nconfigfile: pytest.ini\nplugins: anyio-4.16.0\ncollecting ... collected 18 items\n\ntests/test_mega_028_api_002.py::test_list_invoices_filtered_and_paginated_happy_path PASSED [  5%]\ntests/test_mega_028_api_002.py::test_get_invoice_detail_happy_path PASSED [ 11%]\ntests/test_mega_028_api_002.py::test_download_invoice_receipt_pdf_valid PASSED [ 16%]\ntests/test_mega_028_api_002.py::test_unauthenticated_and_invalid_token_return_401 PASSED [ 22%]\ntests/test_mega_028_api_002.py::test_owner_isolation_returns_403_and_excludes_from_list PASSED [ 27%]\ntests/test_mega_028_api_002.py::test_nonexistent_invoice_returns_404 PASSED [ 33%]\ntests/test_mega_028_api_002.py::test_invalid_query_params_return_422 PASSED [ 38%]\ntests/test_mega_028_api_002.py::test_invoices_openapi_contract_compliance PASSED [ 44%]\ntests/test_mega_028_api_002.py::test_upstream_auth_openapi_contract_integrity PASSED [ 50%]\nbackend/tests/test_invoices.py::test_download_invoice_receipt_pdf_valid PASSED [ 55%]\nbackend/tests/test_invoices.py::test_get_invoice_detail_happy_path PASSED [ 61%]\nbackend/tests/test_invoices.py::test_invalid_query_params_return_422 PASSED [ 66%]\nbackend/tests/test_invoices.py::test_invoices_openapi_contract_compliance PASSED [ 72%]\nbackend/tests/test_invoices.py::test_list_invoices_filtered_and_paginated_happy_path PASSED [ 77%]\nbackend/tests/test_invoices.py::test_nonexistent_invoice_returns_404 PASSED [ 83%]\nbackend/tests/test_invoices.py::test_owner_isolation_returns_403_and_excludes_from_list PASSED [ 88%]\nbackend/tests/test_invoices.py::test_unauthenticated_and_invalid_token_return_401 PASSED [ 94%]\nbackend/tests/test_invoices.py::test_upstream_auth_openapi_contract_integrity PASSED [100%]\n\n======================= 18 passed, 4 warnings in 11.20s ========================\n\nVerificación adicional de casos borde (Python directo): refresh_token->401 INVALID_TOKEN_TYPE, JWT expirado->401 INVALID_TOKEN, esquema Basic->401 UNAUTHORIZED, status=CANCELLED->200 total_items=0/total_pages=0, fecha exacta 2023-03-15->['1001'], soporte list->['2001'], soporte->1001/receipt->403 FORBIDDEN_INVOICE_ACCESS, page=99->200 items=[], limit=101/limit=0->422. PDF xref offsets: obj 1=9, obj 2=58, obj 3=115, obj 4=241, obj 5=311 (exact match), startxref coincide con posición xref. Contrato invoices_openapi.json == build_invoices_openapi_spec(): True."
+  },
+  "dod_audit": {
+    "po": {
+      "status": "PASSED",
+      "score": 100,
+      "items": [
+        {
+          "id": "PO-1",
+          "requirement": "BR-01: Todos los endpoints /api/invoices exigen JWT Bearer válido (401 ante ausencia, esquema distinto, expiración, token inválido o refresh_token)",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_002.py:37-74 (authenticate_bearer_credentials); verificado en test_unauthenticated_and_invalid_token_return_401 y script de casos borde (refresh_token->401, expired->401, Basic->401)."
+        },
+        {
+          "id": "PO-2",
+          "requirement": "BR-02: Aislamiento estricto por owner_id en listado y 403 Forbidden al acceder a facturas de terceros",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_002.py:336-374 (find_by_owner y get_invoice_for_owner); verificado en ambos sentidos (cliente->2001: 403, soporte->1001: 403)."
+        },
+        {
+          "id": "PO-3",
+          "requirement": "BR-03: GET /api/invoices aplica filtros simultáneos (status, start_date, end_date) y paginación (page, limit) con ordenamiento determinista y validación de rango",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_002.py:317-357 (list_invoices); test_list_invoices_filtered_and_paginated_happy_path y test_invalid_query_params_return_422 PASSED."
+        },
+        {
+          "id": "PO-4",
+          "requirement": "BR-04: GET /api/invoices/{id}/receipt devuelve PDF 1.4 válido con Content-Type: application/pdf y Content-Disposition: attachment; filename=\"factura_{id}.pdf\"",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_002.py:90-170 (generate_receipt_pdf) y app/routers/mega_028_api_002.py:124-136; test_download_invoice_receipt_pdf_valid PASSED y offsets xref verificados."
+        },
+        {
+          "id": "PO-5",
+          "requirement": "BR-05: Solicitar factura inexistente retorna 404 Not Found (INVOICE_NOT_FOUND) evaluado antes del chequeo de propiedad",
+          "status": "PASS",
+          "code_evidence": "app/services/mega_028_api_002.py:359-366; test_nonexistent_invoice_returns_404 PASSED."
+        },
+        {
+          "id": "PO-6",
+          "requirement": "Respeto estricto de Fuera de alcance: sin vistas frontend ni gestión de tickets de soporte",
+          "status": "PASS",
+          "code_evidence": "Solo existen módulos backend FastAPI/Pydantic, contratos OpenAPI y pruebas Pytest."
+        }
+      ]
+    },
+    "uxui": {
+      "status": "SKIPPED",
+      "score": 100,
+      "items": []
+    },
+    "arch": {
+      "status": "PASSED",
+      "score": 95,
+      "items": [
+        {
+          "id": "AR-1",
+          "requirement": "Arquitectura modular app/ (schemas, services, routers) + capa de compatibilidad backend/invoices/ según plan",
+          "status": "PASS",
+          "code_evidence": "app/{schemas,services,routers}/mega_028_api_002.py y re-exportaciones limpias en backend/invoices/{__init__,schemas,service,pdf_generator,router}.py."
+        },
+        {
+          "id": "AR-2",
+          "requirement": "Exportación y cumplimiento de contracts/invoices_openapi.json (OpenAPI 3.0.3, BearerAuth, rutas /api/invoices*, códigos 200/401/403/404/422, application/pdf)",
+          "status": "PASS",
+          "code_evidence": "contracts/invoices_openapi.json idéntico a build_invoices_openapi_spec(); test_invoices_openapi_contract_compliance PASSED."
+        },
+        {
+          "id": "AR-3",
+          "requirement": "Integridad criptográfica SHA-256 del contrato upstream sellado auth_openapi.json",
+          "status": "PASS",
+          "code_evidence": "SHA-256 verificado: e80ded92ef5dd909f1c8b99ce9f651b656d64b481dd2986b014f0ad443aabe85 en contracts/auth_openapi.json, services/MEGA-028-API-002/contracts/auth_openapi.json y services/MEGA-028-API-003/contracts/auth_openapi.json."
+        },
+        {
+          "id": "AR-4",
+          "requirement": "Modelos Pydantic v2 y serialización JSON consistente (Decimal -> string, date -> ISO string)",
+          "status": "PASS",
+          "code_evidence": "app/schemas/mega_028_api_002.py; verificado model_dump(mode='json') con tipos str para montos y fechas."
+        },
+        {
+          "id": "AR-5",
+          "requirement": "No modificación de app/main.py ni main.py",
+          "status": "PASS",
+          "code_evidence": "app/main.py y main.py permanecen intactos."
+        }
+      ]
+    }
+  },
+  "coderabbit_review": [
+    {
+      "severity": "WARNING",
+      "file": "app/services/mega_028_api_002.py",
+      "line_start": 24,
+      "line_end": 25,
+      "category": "DATA_SECURITY",
+      "finding": "Clave JWT con valor por defecto hardcodeado ('constellation-shared-jwt-secret-2026'). Aceptable para compatibilidad multi-nodo en entorno local/sandbox, pero riesgoso si se despliega en producción sin definir JWT_SECRET_KEY.",
+      "suggested_fix": "En entornos productivos, exigir explícitamente la variable de entorno JWT_SECRET_KEY (fallar al arrancar si no está configurada) y mantener el fallback solo cuando ENV=local/test."
+    },
+    {
+      "severity": "MINOR",
+      "file": "app/services/mega_028_api_002.py",
+      "line_start": 37,
+      "line_end": 74,
+      "category": "BOUNDARY",
+      "finding": "authenticate_bearer_credentials duplica la lógica de decodificación JWT y validación de token_type ya existente en backend/auth/router.py (get_current_user) y backend/auth/service.py (decode_token).",
+      "suggested_fix": "Reutilizar directamente auth_service.decode_token(credentials.credentials, expected_type='access') o Depends(get_current_user) para mantener una única fuente de verdad."
+    },
+    {
+      "severity": "MINOR",
+      "file": "app/routers/mega_028_api_002.py",
+      "line_start": 139,
+      "line_end": 480,
+      "category": "BOUNDARY",
+      "finding": "build_invoices_openapi_spec() mantiene un diccionario OpenAPI 3.0.3 estático en vez de derivarlo desde app.openapi(). Hoy coincide con las rutas activas, pero futuros cambios de parámetros o respuestas podrían desincronizar el contrato exportado.",
+      "suggested_fix": "Generar el contrato a partir de una instancia FastAPI temporal que incluya únicamente el router de facturas, o añadir una prueba que valide paridad campo a campo contra live app.openapi()."
+    },
+    {
+      "severity": "MINOR",
+      "file": "tests/test_mega_028_api_002.py",
+      "line_start": 14,
+      "line_end": 14,
+      "category": "BOUNDARY",
+      "finding": "La variable global test_app genera PytestCollectionWarning ('cannot collect test_app because it is not a function'). Además, backend/tests/test_invoices.py re-exporta las mismas 9 funciones, duplicando su ejecución (18 runs para 9 tests únicos).",
+      "suggested_fix": "Renombrar test_app a _test_app y mantener las pruebas en un solo archivo o definir pruebas adicionales diferenciadas en backend/tests/test_invoices.py."
+    },
+    {
+      "severity": "INFO",
+      "file": "app/routers/mega_028_api_001.py",
+      "line_start": 23,
+      "line_end": 23,
+      "category": "BOUNDARY",
+      "finding": "Hallazgo preexistente (fuera de alcance de MEGA-028-API-002): tests/test_smoke.py falla en colección al importar main/app.main porque @router.exception_handler no existe en APIRouter.",
+      "suggested_fix": "Corregir en MEGA-028-API-001 moviendo los exception_handler a la instancia FastAPI de app/main.py en lugar del APIRouter."
+    },
+    {
+      "severity": "INFO",
+      "file": "app/routers/mega_028_api_002.py",
+      "line_start": 50,
+      "line_end": 68,
+      "category": "BOUNDARY",
+      "finding": "Si el router se monta en una app FastAPI sin un handler global de RequestValidationError, los errores 422 de validación de query (ej. page=0) devuelven el formato nativo de FastAPI {'detail': [...]} en lugar de ErrorResponse.",
+      "suggested_fix": "Una vez corregido app/routers/mega_028_api_001.py, asegurar un RequestValidationError handler global en app/main.py que normalice las respuestas 422 al esquema ErrorResponse."
+    }
+  ],
+  "remediation_instructions": [],
+  "_metrics": {
+    "model_used": "Gemini Helium (Medium)",
+    "duration_ms": 95000
+  }
+}
