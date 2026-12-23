@@ -1,0 +1,9 @@
+.context/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.venv/
+venv/
+e2e_*.log
+.DS_Store
